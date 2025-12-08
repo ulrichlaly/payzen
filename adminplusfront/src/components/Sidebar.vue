@@ -280,18 +280,18 @@ const navigationItems = computed(() => {
     { path: "/dashboard/my-leaves", label: "Mes congés", icon: LeaveIcon },
     { path: "/dashboard/profile", label: "Mon profil", icon: ProfileIcon },
     // Routes Notes de frais
-    {
-      path: "expenses",
-      name: "expenses",
-      component: () => import("./Expenses.vue"),
-      meta: { roles: ["Admin", "Administrateur", "Comptable"] },
-    },
-    {
-      path: "my-expenses",
-      name: "my-expenses",
-      component: () => import("./MyExpenses.vue"),
-      meta: { roles: ["Collaborateur"] },
-    },
+    // {
+    //   path: "expenses",
+    //   name: "expenses",
+    //   component: () => import("./Expenses.vue"),
+    //   meta: { roles: ["Admin", "Administrateur", "Comptable"] },
+    // },
+    // {
+    //   path: "my-expenses",
+    //   name: "my-expenses",
+    //   component: () => import("./MyExpenses.vue"),
+    //   meta: { roles: ["Collaborateur"] },
+    // },
 
     // Routes Prêts et avances
     // {
