@@ -403,7 +403,7 @@
                 </div>
               </div>
 
-              <!-- 📄 NOUVEAU : Upload du contrat -->
+              <!-- Upload du contrat -->
               <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-2">
                   Contrat de travail (PDF, DOC, DOCX)
@@ -437,7 +437,6 @@
                     />
                   </label>
 
-                  <!-- Bouton pour retirer le fichier -->
                   <button
                     v-if="contratFile"
                     type="button"
@@ -467,7 +466,7 @@
             </div>
           </div>
 
-          <!-- SECTION 4: Parcours Professionnel Initial (optionnel) -->
+          <!-- SECTION 4: Parcours Professionnel Initial -->
           <div class="bg-purple-50 border-2 border-purple-200 rounded-xl p-6">
             <div class="flex items-center gap-2 mb-4">
               <svg
@@ -619,6 +618,7 @@
     </div>
   </Transition>
 </template>
+
 <script setup lang="ts">
 import { ref, watch, computed } from "vue";
 import api from "../services/api/axios";
@@ -634,7 +634,6 @@ const emit = defineEmits(["close", "submit"]);
 const loading = ref(false);
 const error = ref("");
 
-// 📄 Gestion du fichier contrat
 const contratFile = ref<File | null>(null);
 const contratFileName = ref("");
 const contratInput = ref<HTMLInputElement | null>(null);
@@ -642,7 +641,6 @@ const contratInput = ref<HTMLInputElement | null>(null);
 const isEdit = computed(() => !!props.collaborator);
 
 const formData = ref({
-  // Informations de base
   fullname: "",
   email: "",
   telephone: "",
@@ -650,24 +648,18 @@ const formData = ref({
   departement: "",
   date_embauche: new Date().toISOString().split("T")[0],
   statut: "actif",
-
-  // Informations RH
   salaire_base: 0,
   date_naissance: "",
   genre: "",
   situation_familiale: "",
   nombre_enfants: 0,
   adresse: "",
-
-  // Informations contractuelles
   type_contrat: "",
   duree_contrat: "",
   date_fin_contrat: "",
   heures_travail: 40,
   jours_conges: 30,
   iban: "",
-
-  // Notes parcours
   notes_parcours: "",
 });
 
@@ -680,8 +672,9 @@ watch(
       contratFileName.value = "";
 
       if (props.collaborator) {
+        console.log("📋 Données collaborateur reçues:", props.collaborator);
+
         formData.value = {
-          // Informations de base
           fullname:
             props.collaborator.fullname || props.collaborator.name || "",
           email: props.collaborator.email || "",
@@ -694,35 +687,34 @@ watch(
             new Date().toISOString().split("T")[0],
           statut: props.collaborator.statut || "actif",
 
-          // Informations RH
-          salaire_base:
-            typeof props.collaborator.salaire_base === "number"
-              ? props.collaborator.salaire_base
-              : parseFloat(
-                  String(props.collaborator.salaire_base || "0").replace(
-                    /[^\d]/g,
-                    ""
-                  )
-                ) || 0,
+          salaire_base: (() => {
+            const salary =
+              props.collaborator.salaire_base || props.collaborator.salary;
+            if (typeof salary === "number") return salary;
+            if (typeof salary === "string") {
+              const numStr = salary.replace(/[^\d]/g, "");
+              return parseInt(numStr) || 0;
+            }
+            return 0;
+          })(),
           date_naissance: props.collaborator.date_naissance || "",
           genre: props.collaborator.genre || "",
           situation_familiale: props.collaborator.situation_familiale || "",
-          nombre_enfants: props.collaborator.nombre_enfants || 0,
+          nombre_enfants: parseInt(props.collaborator.nombre_enfants) || 0,
           adresse: props.collaborator.adresse || "",
 
-          // Informations contractuelles
           type_contrat: props.collaborator.type_contrat || "",
           duree_contrat: props.collaborator.duree_contrat || "",
           date_fin_contrat: props.collaborator.date_fin_contrat || "",
-          heures_travail: props.collaborator.heures_travail || 40,
-          jours_conges: props.collaborator.jours_conges || 30,
+          heures_travail: parseFloat(props.collaborator.heures_travail) || 40,
+          jours_conges: parseInt(props.collaborator.jours_conges) || 30,
           iban: props.collaborator.iban || "",
 
-          // Notes
           notes_parcours: "",
         };
+
+        console.log("✅ Formulaire pré-rempli:", formData.value);
       } else {
-        // Réinitialiser le formulaire pour un nouveau collaborateur
         formData.value = {
           fullname: "",
           email: "",
@@ -750,14 +742,12 @@ watch(
   }
 );
 
-// 📄 Gérer la sélection du fichier contrat
 const handleContratChange = (event: Event) => {
   const target = event.target as HTMLInputElement;
   const file = target.files?.[0];
 
   if (!file) return;
 
-  // Vérifier le type de fichier
   const allowedTypes = [
     "application/pdf",
     "application/msword",
@@ -770,8 +760,7 @@ const handleContratChange = (event: Event) => {
     return;
   }
 
-  // Vérifier la taille (10MB max)
-  const maxSize = 10 * 1024 * 1024; // 10MB
+  const maxSize = 10 * 1024 * 1024;
   if (file.size > maxSize) {
     error.value = "Le fichier est trop volumineux (max 10MB).";
     if (contratInput.value) contratInput.value.value = "";
@@ -783,7 +772,6 @@ const handleContratChange = (event: Event) => {
   error.value = "";
 };
 
-// 📄 Retirer le fichier sélectionné
 const removeContrat = () => {
   contratFile.value = null;
   contratFileName.value = "";
@@ -792,7 +780,6 @@ const removeContrat = () => {
   }
 };
 
-// 📄 Upload du contrat
 const uploadContrat = async (collaboratorId: number) => {
   if (!contratFile.value) {
     console.log("❌ Pas de fichier à uploader");
@@ -814,7 +801,6 @@ const uploadContrat = async (collaboratorId: number) => {
 
     console.log("📤 Envoi vers:", `/collaborators/${collaboratorId}/documents`);
 
-    // Log du contenu du FormData
     for (let pair of formDataUpload.entries()) {
       console.log("FormData:", pair[0], pair[1]);
     }
@@ -847,7 +833,6 @@ const uploadContrat = async (collaboratorId: number) => {
 const handleSubmit = async () => {
   error.value = "";
 
-  // Validation des champs obligatoires
   if (
     !formData.value.fullname ||
     !formData.value.email ||
@@ -862,7 +847,6 @@ const handleSubmit = async () => {
     return;
   }
 
-  // Validation de l'email
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!emailRegex.test(formData.value.email)) {
     error.value = "Veuillez entrer une adresse email valide";
@@ -878,9 +862,7 @@ const handleSubmit = async () => {
       hasContrat: !!contratFile.value,
     };
 
-    // Émettre l'événement de soumission avec callback pour upload
     emit("submit", submitData, async (collaboratorId: number) => {
-      // Upload du contrat si présent
       if (contratFile.value && collaboratorId) {
         try {
           await uploadContrat(collaboratorId);
@@ -895,12 +877,12 @@ const handleSubmit = async () => {
   }
 };
 
-// Exposer les fonctions
 defineExpose({
   uploadContrat,
   contratFile,
 });
 </script>
+
 <style scoped>
 .modal-enter-active,
 .modal-leave-active {
@@ -912,7 +894,6 @@ defineExpose({
   opacity: 0;
 }
 
-/* Amélioration du scroll */
 ::-webkit-scrollbar {
   width: 8px;
 }

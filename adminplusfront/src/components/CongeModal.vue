@@ -33,9 +33,7 @@
               </svg>
               <div>
                 <h3 class="text-xl font-bold">Nouvelle demande de congé</h3>
-                <p class="text-sm text-blue-100">
-                  Créer une demande pour un employé
-                </p>
+                <p class="text-sm text-blue-100">Créer une demande de congé</p>
               </div>
             </div>
             <button
@@ -61,27 +59,9 @@
 
         <!-- Body -->
         <form @submit.prevent="handleSubmit" class="p-6 space-y-6">
-          <!-- Sélection employé -->
-          <div>
-            <label class="block text-sm font-semibold text-gray-700 mb-2">
-              Employé <span class="text-red-500">*</span>
-            </label>
-            <select
-              v-model="formData.collaborator_id"
-              required
-              @change="loadEmployeeSolde"
-              class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-            >
-              <option value="">Sélectionner un employé...</option>
-              <option v-for="emp in employees" :key="emp.id" :value="emp.id">
-                {{ emp.fullname }} ({{ emp.matricule }})
-              </option>
-            </select>
-          </div>
-
           <!-- 🔥 AFFICHAGE DU SOLDE DE CONGÉS -->
           <div
-            v-if="selectedEmployeeSolde !== null"
+            v-if="soldeInfo.jours_alloues > 0"
             class="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 rounded-lg p-4"
           >
             <div class="flex items-center justify-between">
@@ -105,7 +85,7 @@
                 </div>
                 <div>
                   <p class="text-sm font-semibold text-gray-700">
-                    Solde disponible
+                    Votre solde disponible
                   </p>
                   <p class="text-xs text-gray-500 mt-0.5">
                     {{ soldeInfo.jours_alloues }} jours alloués -
@@ -117,12 +97,12 @@
                 <p
                   class="text-3xl font-bold"
                   :class="
-                    selectedEmployeeSolde > 0
+                    soldeInfo.jours_restant > 0
                       ? 'text-green-600'
                       : 'text-red-600'
                   "
                 >
-                  {{ selectedEmployeeSolde }}
+                  {{ soldeInfo.jours_restant }}
                 </p>
                 <p class="text-xs text-gray-600">jour(s) restant(s)</p>
               </div>
@@ -332,27 +312,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from "vue";
+import { ref, computed, watch } from "vue";
 import api from "../services/api/axios";
-
-interface Employee {
-  id: number;
-  fullname: string;
-  matricule: string;
-}
 
 const props = defineProps<{
   show: boolean;
+  collaboratorId: number | null;
+  joursAlloues: number;
 }>();
 
 const emit = defineEmits(["close", "submit"]);
 
 const loading = ref(false);
 const error = ref("");
-const employees = ref<Employee[]>([]);
 
-// 🔥 NOUVEAUX REFS POUR LE SOLDE
-const selectedEmployeeSolde = ref<number | null>(null);
+// 🔥 INFOS DU SOLDE
 const soldeInfo = ref({
   jours_alloues: 0,
   jours_pris: 0,
@@ -360,7 +334,6 @@ const soldeInfo = ref({
 });
 
 const formData = ref({
-  collaborator_id: "",
   type: "",
   date_debut: "",
   date_fin: "",
@@ -370,75 +343,88 @@ const formData = ref({
 
 // 🔥 CALCULER SI LE NOMBRE DE JOURS DÉPASSE LE SOLDE
 const isNbJoursExceeded = computed(() => {
-  if (selectedEmployeeSolde.value === null || formData.value.nb_jours === 0) {
+  if (formData.value.nb_jours === 0) {
     return false;
   }
-  return formData.value.nb_jours > selectedEmployeeSolde.value;
+  return formData.value.nb_jours > soldeInfo.value.jours_restant;
 });
 
-// 🔥 CHARGER LE SOLDE DE L'EMPLOYÉ SÉLECTIONNÉ
+// 🔥 CHARGER LE SOLDE AUTOMATIQUEMENT QUAND LE MODAL S'OUVRE
 const loadEmployeeSolde = async () => {
-  if (!formData.value.collaborator_id) {
-    selectedEmployeeSolde.value = null;
+  if (!props.collaboratorId) {
+    console.error("❌ Pas de collaboratorId fourni");
     return;
   }
 
   try {
-    const response = await api.get(
-      `/conges/historique/${formData.value.collaborator_id}`
+    console.log(
+      "🔍 Chargement du solde pour collaborator_id:",
+      props.collaboratorId
     );
 
-    selectedEmployeeSolde.value = response.data.jours_restant || 0;
+    // Récupérer les infos du collaborateur
+    const joursAlloues = props.joursAlloues || 0;
+
+    console.log("📊 Jours alloués:", joursAlloues);
+
+    // Récupérer l'historique des congés approuvés
+    const congesResponse = await api.get(
+      `/collaborators/${props.collaboratorId}/conges`
+    );
+    const congesData = Array.isArray(congesResponse.data)
+      ? congesResponse.data
+      : congesResponse.data.historique || [];
+
+    console.log("📋 Congés récupérés:", congesData);
+
+    // Calculer les jours pris (seulement les congés approuvés)
+    const joursPris = congesData
+      .filter((c: any) => c.statut === "approuvé")
+      .reduce((sum: number, c: any) => sum + (c.nb_jours || 0), 0);
+
+    console.log("✅ Jours pris (approuvés):", joursPris);
+
+    const joursRestant = joursAlloues - joursPris;
+
+    console.log("💰 Solde disponible:", joursRestant);
+
     soldeInfo.value = {
-      jours_alloues: response.data.jours_alloues || 0,
-      jours_pris: response.data.jours_pris || 0,
-      jours_restant: response.data.jours_restant || 0,
+      jours_alloues: joursAlloues,
+      jours_pris: joursPris,
+      jours_restant: joursRestant,
     };
   } catch (err) {
-    console.error("Erreur chargement solde:", err);
-    selectedEmployeeSolde.value = 0;
+    console.error("❌ Erreur chargement solde:", err);
+    soldeInfo.value = {
+      jours_alloues: props.joursAlloues || 0,
+      jours_pris: 0,
+      jours_restant: props.joursAlloues || 0,
+    };
   }
 };
 
-// 🔥 RÉINITIALISER LE SOLDE QUAND ON OUVRE/FERME LE MODAL
+// 🔥 WATCHER POUR CHARGER LE SOLDE QUAND ON OUVRE LE MODAL
 watch(
   () => props.show,
-  (newVal) => {
-    if (!newVal) {
-      // Réinitialiser le formulaire
+  async (newVal) => {
+    if (newVal && props.collaboratorId) {
+      console.log("🎯 Modal ouvert avec collaboratorId:", props.collaboratorId);
+      await loadEmployeeSolde();
+    } else if (!newVal) {
+      // Réinitialiser quand on ferme
+      console.log("🔄 Réinitialisation du formulaire");
       formData.value = {
-        collaborator_id: "",
         type: "",
         date_debut: "",
         date_fin: "",
         nb_jours: 0,
         motif: "",
       };
-      selectedEmployeeSolde.value = null;
       error.value = "";
     }
-  }
+  },
+  { immediate: true }
 );
-
-onMounted(async () => {
-  await loadEmployees();
-});
-
-const loadEmployees = async () => {
-  try {
-    const response = await api.get("/collaborators");
-    const data = Array.isArray(response.data)
-      ? response.data
-      : response.data.data || [];
-    employees.value = data.map((c: any) => ({
-      id: c.id,
-      fullname: c.nom_complet || c.fullname || "N/A",
-      matricule: c.matricule || "N/A",
-    }));
-  } catch (error) {
-    console.error("Erreur chargement employés:", error);
-  }
-};
 
 const calculateDays = () => {
   if (formData.value.date_debut && formData.value.date_fin) {
@@ -447,21 +433,35 @@ const calculateDays = () => {
     const diffTime = Math.abs(end.getTime() - start.getTime());
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
     formData.value.nb_jours = diffDays;
+    console.log("📅 Jours calculés:", diffDays);
   }
 };
 
 const isFormValid = computed(() => {
-  return (
-    formData.value.collaborator_id &&
+  const valid = !!(
     formData.value.type &&
     formData.value.date_debut &&
     formData.value.date_fin &&
     formData.value.nb_jours > 0
   );
+  console.log("🔍 Validation du formulaire:", {
+    type: formData.value.type,
+    date_debut: formData.value.date_debut,
+    date_fin: formData.value.date_fin,
+    nb_jours: formData.value.nb_jours,
+    isValid: valid,
+  });
+  return valid;
 });
 
 const handleSubmit = async () => {
   error.value = "";
+
+  console.log("🚀 Tentative de soumission avec:", {
+    formData: formData.value,
+    isFormValid: isFormValid.value,
+    isNbJoursExceeded: isNbJoursExceeded.value,
+  });
 
   if (!isFormValid.value) {
     error.value = "Veuillez remplir tous les champs obligatoires";
@@ -475,7 +475,7 @@ const handleSubmit = async () => {
 
   // 🔥 VÉRIFICATION CLIENT-SIDE DU SOLDE
   if (isNbJoursExceeded.value) {
-    error.value = `Le nombre de jours demandés (${formData.value.nb_jours}) dépasse le solde disponible (${selectedEmployeeSolde.value} jours)`;
+    error.value = `Le nombre de jours demandés (${formData.value.nb_jours}) dépasse le solde disponible (${soldeInfo.value.jours_restant} jours)`;
     return;
   }
 
@@ -483,7 +483,7 @@ const handleSubmit = async () => {
 
   try {
     const submitData = {
-      collaborator_id: Number(formData.value.collaborator_id),
+      collaborator_id: props.collaboratorId,
       type: formData.value.type,
       date_debut: formData.value.date_debut,
       date_fin: formData.value.date_fin,
@@ -492,23 +492,13 @@ const handleSubmit = async () => {
       statut: "en_attente",
     };
 
-    // 🔥 GÉRER LES ERREURS 422 DU BACKEND
+    console.log("Envoi de la demande:", submitData);
     emit("submit", submitData);
-  } catch (err: any) {
-    // Gérer l'erreur 422 du backend
-    if (err.response?.status === 422) {
-      const data = err.response.data;
-      error.value = data.message || "Solde de congés insuffisant";
-
-      // Mettre à jour l'affichage du solde
-      if (data.solde_disponible !== undefined) {
-        selectedEmployeeSolde.value = data.solde_disponible;
-      }
-    } else {
-      error.value = "Erreur lors de la création de la demande";
-    }
-  } finally {
     loading.value = false;
+  } catch (err: any) {
+    loading.value = false;
+    error.value =
+      err.response?.data?.message || "Erreur lors de la création de la demande";
   }
 };
 </script>

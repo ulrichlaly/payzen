@@ -12,15 +12,22 @@ use App\Http\Controllers\LoanController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\NotificationController;
+use Illuminate\Support\Facades\Broadcast;
 
 Route::post('/login', [AuthController::class, 'login']);
 
+Route::post('/broadcasting/auth', function (\Illuminate\Http\Request $request) {
+    return Broadcast::auth($request);
+})->middleware('auth:api');
+
 Route::middleware('auth:api')->group(function () {
+    Broadcast::routes(['middleware' => ['auth:api']]);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [UserController::class, 'me']);
     Route::get('/dashboard', [UserController::class, 'dashboard']);
     Route::get('/collaborators', [CollaboratorController::class, 'index']);
     Route::put('/profile', [CollaboratorController::class, 'updateProfile']);
+
 
     // ✅ ROUTES PHOTO DE PROFIL (Tous les utilisateurs authentifiés)
     Route::post('/profile/photo', [ProfileController::class, 'uploadPhoto']);

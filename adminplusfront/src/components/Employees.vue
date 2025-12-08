@@ -859,9 +859,18 @@
                   </p>
                 </div>
                 <div>
-                  <p class="text-sm text-gray-600">Jours de congés annuels</p>
+                  <p class="text-sm text-gray-600">Jours de congés alloués</p>
                   <p class="font-semibold text-gray-900">
                     {{ selectedEmployee.jours_conges || 0 }} jours
+                  </p>
+                </div>
+                <div>
+                  <p class="text-sm text-gray-600">Solde disponible</p>
+                  <p class="font-bold" :class="soldeCongesColor">
+                    {{ soldeConges }} jours
+                  </p>
+                  <p class="text-xs text-gray-500 mt-1">
+                    {{ joursPris }} jour(s) pris
                   </p>
                 </div>
                 <div>
@@ -1650,6 +1659,7 @@ const parcoursData = ref<any[]>([]);
 const entretiensData = ref<any[]>([]);
 const formationsData = ref<any[]>([]);
 const equipementsData = ref<any[]>([]);
+const congesData = ref<any[]>([]);
 
 // Modals
 const showParcoursModal = ref(false);
@@ -1836,6 +1846,10 @@ const loadEmployeeDetails = async (employeeId: number) => {
       etat: eq.etat,
       valeur: eq.valeur || 0,
     }));
+    const congesResponse = await api.get(`/collaborators/${employeeId}/conges`);
+    congesData.value = Array.isArray(congesResponse.data)
+      ? congesResponse.data
+      : congesResponse.data.historique || [];
   } catch (error) {
     console.error("Erreur lors du chargement des détails:", error);
     // Utiliser des données vides en cas d'erreur
@@ -1843,6 +1857,7 @@ const loadEmployeeDetails = async (employeeId: number) => {
     entretiensData.value = [];
     formationsData.value = [];
     equipementsData.value = [];
+    congesData.value = [];
   }
 };
 
@@ -1997,6 +2012,24 @@ const openParcoursModal = () => {
   showParcoursModal.value = true;
 };
 
+const joursPris = computed(() => {
+  return congesData.value
+    .filter((c: any) => c.statut === "approuvé")
+    .reduce((sum: number, c: any) => sum + (c.nb_jours || 0), 0);
+});
+
+const soldeConges = computed(() => {
+  const joursAlloues = selectedEmployee.value?.jours_conges || 0;
+  return joursAlloues - joursPris.value;
+});
+
+const soldeCongesColor = computed(() => {
+  const solde = soldeConges.value;
+  if (solde <= 0) return "text-red-600";
+  if (solde <= 5) return "text-orange-600";
+  return "text-green-600";
+});
+
 const saveParcours = async () => {
   try {
     await api.post(
@@ -2144,5 +2177,3 @@ const getRandomColor = () => {
   return colors[Math.floor(Math.random() * colors.length)];
 };
 </script>
-
-

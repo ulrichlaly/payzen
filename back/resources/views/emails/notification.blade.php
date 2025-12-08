@@ -1,7 +1,7 @@
 @component('mail::message')
     # {{ $notification->titre }}
 
-    {{ $notification->message }}
+    {!! nl2br(e($notification->message)) !!}
 
     @if (isset($notification->data['action_url']))
         @component('mail::button', ['url' => url($notification->data['action_url'])])
@@ -13,5 +13,8 @@
     {{ config('app.name') }}
 
     ---
-    <small>Vous recevez cet email car une action nécessite votre attention.</small>
+
+    @component('mail::subcopy')
+        Vous recevez cet email car une action nécessite votre attention.
+    @endcomponent
 @endcomponent

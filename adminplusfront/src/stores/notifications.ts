@@ -21,6 +21,7 @@ export const useNotificationStore = defineStore('notifications', () => {
   const notifications = ref<Notification[]>([]);
   const loading = ref(false);
   const showPanel = ref(false);
+  const isListening = ref(false);
 
   const nonLues = computed(() => 
     notifications.value.filter(n => !n.lu)
@@ -28,58 +29,95 @@ export const useNotificationStore = defineStore('notifications', () => {
 
   const countNonLues = computed(() => nonLues.value.length);
 
-  // Charger toutes les notifications
   const loadNotifications = async () => {
     loading.value = true;
     try {
       const response = await api.get('/notifications');
       notifications.value = response.data.notifications.data || [];
     } catch (error) {
-      console.error('Erreur chargement notifications:', error);
+      console.error('❌ Erreur chargement notifications:', error);
     } finally {
       loading.value = false;
     }
   };
 
-  // Charger uniquement les non lues
   const loadNonLues = async () => {
     try {
       const response = await api.get('/notifications/non-lues');
       notifications.value = response.data.notifications || [];
     } catch (error) {
-      console.error('Erreur chargement notifications non lues:', error);
+      console.error('❌ Erreur chargement notifications non lues:', error);
     }
   };
 
-  // Écouter les notifications en temps réel
   const listenToNotifications = () => {
+    // ✅ Éviter les doubles écoutes
+    if (isListening.value) {
+      console.log('⚠️ Déjà en écoute des notifications');
+      return;
+    }
+
     const userId = authStore.user?.id;
-    if (!userId) return;
+    if (!userId) {
+      console.error('❌ Pas d\'utilisateur connecté pour les notifications');
+      return;
+    }
 
-    echo.channel(`user.${userId}`)
-      .listen('.notification.sent', (data: Notification) => {
-        console.log('📬 Nouvelle notification reçue:', data);
-        
-        // Ajouter la notification au début du tableau
-        notifications.value.unshift(data);
-
-        // Jouer un son (optionnel)
-        playNotificationSound();
-
-        // Afficher une notification navigateur (optionnel)
-        showBrowserNotification(data);
+    console.log(`🔌 Connexion au canal privé: user.${userId}`);
+    
+    // ✅ Vérifier l'état de Pusher
+    const pusher = (echo as any).connector?.pusher;
+    if (pusher) {
+      console.log('📡 État Pusher:', pusher.connection.state);
+      
+      pusher.connection.bind('connected', () => {
+        console.log('✅ Pusher connecté avec succès!');
       });
+      
+      pusher.connection.bind('error', (err: any) => {
+        console.error('❌ Erreur connexion Pusher:', err);
+      });
+    }
+
+    try {
+      // ✅ IMPORTANT: Utiliser .private() pour les canaux privés
+      const channel = echo.private(`user.${userId}`);
+      
+      channel
+        .listen('.notification.sent', (data: any) => {
+          console.log('📬 ✅ Nouvelle notification reçue:', data);
+          
+          notifications.value.unshift(data);
+          playNotificationSound();
+          showBrowserNotification(data);
+        })
+        .error((error: any) => {
+          console.error('❌ Erreur canal notifications:', error);
+          isListening.value = false;
+        });
+      
+      // ✅ Ajouter un listener pour le succès de la souscription
+      channel.subscription?.bind('pusher:subscription_succeeded', () => {
+        console.log('✅ Souscription au canal réussie!');
+        isListening.value = true;
+      });
+
+      console.log('✅ Écoute des notifications configurée');
+    } catch (error) {
+      console.error('❌ Erreur lors de la configuration de l\'écoute:', error);
+      isListening.value = false;
+    }
   };
 
-  // Arrêter l'écoute
   const stopListening = () => {
     const userId = authStore.user?.id;
     if (!userId) return;
 
-    echo.leave(`user.${userId}`);
+    console.log(`🔌 Arrêt de l'écoute du canal: user.${userId}`);
+    echo.leave(`private-user.${userId}`);
+    isListening.value = false;
   };
 
-  // Marquer comme lue
   const marquerCommeLu = async (notificationId: number) => {
     try {
       await api.post(`/notifications/${notificationId}/marquer-lu`);
@@ -89,43 +127,38 @@ export const useNotificationStore = defineStore('notifications', () => {
         notif.lu = true;
       }
     } catch (error) {
-      console.error('Erreur marquage notification:', error);
+      console.error('❌ Erreur marquage notification:', error);
     }
   };
 
-  // Marquer toutes comme lues
   const marquerToutCommeLu = async () => {
     try {
       await api.post('/notifications/marquer-tout-lu');
       notifications.value.forEach(n => n.lu = true);
     } catch (error) {
-      console.error('Erreur marquage toutes notifications:', error);
+      console.error('❌ Erreur marquage toutes notifications:', error);
     }
   };
 
-  // Supprimer une notification
   const supprimerNotification = async (notificationId: number) => {
     try {
       await api.delete(`/notifications/${notificationId}`);
       notifications.value = notifications.value.filter(n => n.id !== notificationId);
     } catch (error) {
-      console.error('Erreur suppression notification:', error);
+      console.error('❌ Erreur suppression notification:', error);
     }
   };
 
-  // Toggle panneau
   const togglePanel = () => {
     showPanel.value = !showPanel.value;
   };
 
-  // Notification sonore
   const playNotificationSound = () => {
     const audio = new Audio('/notification.mp3');
     audio.volume = 0.3;
-    audio.play().catch(e => console.log('Impossible de jouer le son:', e));
+    audio.play().catch(e => console.log('Son indisponible:', e));
   };
 
-  // Notification navigateur
   const showBrowserNotification = (notification: Notification) => {
     if ('Notification' in window && Notification.permission === 'granted') {
       new Notification(notification.titre, {
@@ -136,7 +169,6 @@ export const useNotificationStore = defineStore('notifications', () => {
     }
   };
 
-  // Demander permission notifications navigateur
   const requestNotificationPermission = async () => {
     if ('Notification' in window && Notification.permission === 'default') {
       await Notification.requestPermission();
@@ -149,6 +181,7 @@ export const useNotificationStore = defineStore('notifications', () => {
     countNonLues,
     loading,
     showPanel,
+    isListening,
     loadNotifications,
     loadNonLues,
     listenToNotifications,
