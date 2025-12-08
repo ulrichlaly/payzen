@@ -13,7 +13,13 @@
           class="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24"
         ></div>
 
+<<<<<<< HEAD
         <div class="relative z-10 flex items-center justify-between flex-wrap gap-6">
+=======
+        <div
+          class="relative z-10 flex items-center justify-between flex-wrap gap-6"
+        >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
           <div class="flex items-center gap-6">
             <div
               class="w-24 h-24 bg-white/20 backdrop-blur-xl rounded-2xl flex items-center justify-center text-3xl font-black border-4 border-white/40 shadow-lg"
@@ -24,7 +30,16 @@
               <p class="text-sm text-white/80 mb-1">Bienvenue</p>
               <h1 class="text-4xl font-black mb-2">{{ user?.fullname }}</h1>
               <p class="text-blue-100 flex items-center gap-2">
+<<<<<<< HEAD
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+                <svg
+                  class="w-4 h-4"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -49,11 +64,19 @@
               <NotificationBell />
             </div>
             <!-- <button
+<<<<<<< HEAD
               @click="showCongeModal = true"
               class="px-6 py-3 bg-white text-blue-600 rounded-xl font-bold hover:bg-blue-50 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1"
             >
               + Demander un congé
             </button> -->
+=======
+  @click="showCongeModal = true"
+  class="px-6 py-3 bg-white text-blue-600 rounded-xl font-bold hover:bg-blue-50 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+  >
+  + Demander un congé
+  </button> -->
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
           </div>
         </div>
       </div>
@@ -153,9 +176,24 @@
 
       <!-- Actions rapides (adapté pour collaborateur) -->
       <div class="bg-white rounded-2xl shadow-lg p-6">
+<<<<<<< HEAD
         <h2 class="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3">
           <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
             <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+        <h2
+          class="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3"
+        >
+          <div
+            class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center"
+          >
+            <svg
+              class="w-5 h-5 text-purple-600"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -174,7 +212,16 @@
             <div
               class="w-14 h-14 bg-green-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-md"
             >
+<<<<<<< HEAD
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+              <svg
+                class="w-7 h-7 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -183,7 +230,13 @@
                 />
               </svg>
             </div>
+<<<<<<< HEAD
             <p class="text-sm font-bold text-gray-700 group-hover:text-green-600 text-center">
+=======
+            <p
+              class="text-sm font-bold text-gray-700 group-hover:text-green-600 text-center"
+            >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               Demander congé
             </p>
           </button>
@@ -195,7 +248,16 @@
             <div
               class="w-14 h-14 bg-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-md"
             >
+<<<<<<< HEAD
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+              <svg
+                class="w-7 h-7 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -204,7 +266,13 @@
                 />
               </svg>
             </div>
+<<<<<<< HEAD
             <p class="text-sm font-bold text-gray-700 group-hover:text-blue-600 text-center">
+=======
+            <p
+              class="text-sm font-bold text-gray-700 group-hover:text-blue-600 text-center"
+            >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               Mes bulletins
             </p>
           </button>
@@ -216,7 +284,16 @@
             <div
               class="w-14 h-14 bg-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-md"
             >
+<<<<<<< HEAD
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+              <svg
+                class="w-7 h-7 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -225,7 +302,13 @@
                 />
               </svg>
             </div>
+<<<<<<< HEAD
             <p class="text-sm font-bold text-gray-700 group-hover:text-purple-600 text-center">
+=======
+            <p
+              class="text-sm font-bold text-gray-700 group-hover:text-purple-600 text-center"
+            >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               Historique congés
             </p>
           </button>
@@ -237,7 +320,16 @@
             <div
               class="w-14 h-14 bg-cyan-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform shadow-md"
             >
+<<<<<<< HEAD
               <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+              <svg
+                class="w-7 h-7 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -246,7 +338,13 @@
                 />
               </svg>
             </div>
+<<<<<<< HEAD
             <p class="text-sm font-bold text-gray-700 group-hover:text-cyan-600 text-center">
+=======
+            <p
+              class="text-sm font-bold text-gray-700 group-hover:text-cyan-600 text-center"
+            >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               Télécharger tout
             </p>
           </button>
@@ -257,9 +355,24 @@
       <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <!-- Vue d'ensemble -->
         <div class="bg-white rounded-2xl shadow-lg p-6">
+<<<<<<< HEAD
           <h2 class="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3">
             <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
               <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+          <h2
+            class="text-2xl font-black text-gray-900 mb-6 flex items-center gap-3"
+          >
+            <div
+              class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center"
+            >
+              <svg
+                class="w-5 h-5 text-blue-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -274,20 +387,47 @@
             <div
               class="flex items-center justify-between p-5 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl"
             >
+<<<<<<< HEAD
               <span class="text-sm font-semibold text-gray-700">Solde congés restant</span>
               <span class="text-2xl font-black text-blue-600">{{ stats.solde_conges || 0 }} jours</span>
+=======
+              <span class="text-sm font-semibold text-gray-700"
+                >Solde congés restant</span
+              >
+              <span class="text-2xl font-black text-blue-600"
+                >{{ stats.solde_conges || 0 }} jours</span
+              >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
             </div>
             <div
               class="flex items-center justify-between p-5 bg-gradient-to-r from-green-50 to-blue-50 rounded-xl"
             >
+<<<<<<< HEAD
               <span class="text-sm font-semibold text-gray-700">Demandes en attente</span>
               <span class="font-bold text-green-700">{{ stats.conges_en_attente || 0 }}</span>
+=======
+              <span class="text-sm font-semibold text-gray-700"
+                >Demandes en attente</span
+              >
+              <span class="font-bold text-green-700">{{
+                stats.conges_en_attente || 0
+              }}</span>
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
             </div>
             <div
               class="flex items-center justify-between p-5 bg-gradient-to-r from-orange-50 to-red-50 rounded-xl"
             >
+<<<<<<< HEAD
               <span class="text-sm font-semibold text-gray-700">Bulletins disponibles</span>
               <span class="text-2xl font-black text-orange-700">{{ stats.paies_count || 0 }}</span>
+=======
+              <span class="text-sm font-semibold text-gray-700"
+                >Bulletins disponibles</span
+              >
+              <span class="text-2xl font-black text-orange-700">{{
+                stats.paies_count || 0
+              }}</span>
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
             </div>
           </div>
         </div>
@@ -295,9 +435,24 @@
         <!-- Bulletins récents -->
         <div class="bg-white rounded-2xl shadow-lg p-6">
           <div class="flex items-center justify-between mb-6">
+<<<<<<< HEAD
             <h2 class="text-2xl font-black text-gray-900 flex items-center gap-3">
               <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
                 <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+            <h2
+              class="text-2xl font-black text-gray-900 flex items-center gap-3"
+            >
+              <div
+                class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center"
+              >
+                <svg
+                  class="w-5 h-5 text-green-600"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -313,19 +468,53 @@
               class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center gap-2"
             >
               Voir tout
+<<<<<<< HEAD
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+=======
+              <svg
+                class="w-4 h-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 5l7 7-7 7"
+                />
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               </svg>
             </button>
           </div>
 
           <div v-if="loading" class="text-center py-8">
+<<<<<<< HEAD
             <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"></div>
             <p class="text-gray-500 mt-2">Chargement...</p>
           </div>
 
           <div v-else-if="recentBulletins.length === 0" class="text-center py-8 text-gray-500">
             <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+            <div
+              class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"
+            ></div>
+            <p class="text-gray-500 mt-2">Chargement...</p>
+          </div>
+
+          <div
+            v-else-if="recentBulletins.length === 0"
+            class="text-center py-8 text-gray-500"
+          >
+            <svg
+              class="w-16 h-16 mx-auto text-gray-300 mb-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
@@ -343,8 +532,20 @@
               class="flex items-center justify-between p-5 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl hover:shadow-md transition-all"
             >
               <div class="flex items-center gap-4">
+<<<<<<< HEAD
                 <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
                   <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+                <div
+                  class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center"
+                >
+                  <svg
+                    class="w-5 h-5 text-white"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                     <path
                       stroke-linecap="round"
                       stroke-linejoin="round"
@@ -354,15 +555,33 @@
                   </svg>
                 </div>
                 <div>
+<<<<<<< HEAD
                   <p class="font-semibold text-gray-900">Période: {{ bulletin.periode }}</p>
                   <p class="text-sm text-gray-500">Net à payer: {{ formatMontant(bulletin.net) }}</p>
+=======
+                  <p class="font-semibold text-gray-900">
+                    Période: {{ bulletin.periode }}
+                  </p>
+                  <p class="text-sm text-gray-500">
+                    Net à payer: {{ formatMontant(bulletin.net) }}
+                  </p>
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                 </div>
               </div>
               <button
                 @click="downloadBulletin(bulletin)"
                 class="text-blue-600 hover:text-blue-700 p-2 hover:bg-blue-50 rounded-lg transition-colors"
               >
+<<<<<<< HEAD
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                   <path
                     stroke-linecap="round"
                     stroke-linejoin="round"
@@ -380,8 +599,20 @@
       <div class="bg-white rounded-2xl shadow-lg p-6">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-2xl font-black text-gray-900 flex items-center gap-3">
+<<<<<<< HEAD
             <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
               <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+            <div
+              class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center"
+            >
+              <svg
+                class="w-5 h-5 text-purple-600"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
                 <path
                   stroke-linecap="round"
                   stroke-linejoin="round"
@@ -397,19 +628,53 @@
             class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center gap-2"
           >
             Voir tout
+<<<<<<< HEAD
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+=======
+            <svg
+              class="w-4 h-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
             </svg>
           </button>
         </div>
 
         <div v-if="loadingConges" class="text-center py-8">
+<<<<<<< HEAD
           <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"></div>
           <p class="text-gray-500 mt-2">Chargement...</p>
         </div>
 
         <div v-else-if="recentConges.length === 0" class="text-center py-8 text-gray-500">
           <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+=======
+          <div
+            class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"
+          ></div>
+          <p class="text-gray-500 mt-2">Chargement...</p>
+        </div>
+
+        <div
+          v-else-if="recentConges.length === 0"
+          class="text-center py-8 text-gray-500"
+        >
+          <svg
+            class="w-16 h-16 mx-auto text-gray-300 mb-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
@@ -420,7 +685,14 @@
           <p>Aucune demande de congé</p>
         </div>
 
+<<<<<<< HEAD
         <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+=======
+        <div
+          v-else
+          class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
           <div
             v-for="conge in recentConges"
             :key="conge.id"
@@ -437,13 +709,34 @@
                   {{ conge.statutLabel }}
                 </span>
               </div>
+<<<<<<< HEAD
               <div class="text-2xl font-black text-purple-600">{{ conge.nb_jours }}</div>
+=======
+              <div class="text-2xl font-black text-purple-600">
+                {{ conge.nb_jours }}
+              </div>
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
             </div>
             <h3 class="font-bold text-gray-900 mb-2">{{ conge.type }}</h3>
             <p class="text-sm text-gray-600 mb-4">{{ conge.periode }}</p>
             <div class="flex items-center text-sm text-gray-500">
+<<<<<<< HEAD
               <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+=======
+              <svg
+                class="w-4 h-4 mr-1"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                />
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
               </svg>
               {{ conge.nb_jours }} jours
             </div>
@@ -455,8 +748,15 @@
     <!-- Modal de demande de congé -->
     <CongeModal
       :show="showCongeModal"
+<<<<<<< HEAD
       :on-close="() => (showCongeModal = false)"
       :on-submit="handleCongeSubmit"
+=======
+      :collaborator-id="collaboratorInfo?.id"
+      :jours-alloues="collaboratorInfo?.jours_conges || 0"
+      @close="showCongeModal = false"
+      @submit="handleCongeSubmit"
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0
     />
   </div>
 </template>
@@ -468,7 +768,9 @@ import { useRouter } from "vue-router";
 import CongeModal from "./CongeModal.vue";
 import NotificationBell from "./NotificationBell.vue";
 import api from "../services/api/axios";
+import { useNotificationStore } from "../stores/notifications";
 
+const notificationStore = useNotificationStore();
 const authStore = useAuthStore();
 const router = useRouter();
 const user = authStore.user;
@@ -495,6 +797,18 @@ const userInitials = computed(() => {
     .join("")
     .toUpperCase()
     .slice(0, 2);
+});
+
+// Ajout de la fonction downloadAllBulletins
+const downloadAllBulletins = () => {
+  alert("Téléchargement de tous les bulletins en cours...");
+};
+
+onMounted(async () => {
+  await loadDashboardData();
+  if (!notificationStore.isListening) {
+    notificationStore.listenToNotifications();
+  }
 });
 
 // Ajout de la fonction downloadAllBulletins
@@ -709,4 +1023,8 @@ const getStatutClass = (statut: string) => {
 .stat-card {
   animation: slideIn 0.5s ease-out;
 }
+<<<<<<< HEAD
 </style>
+=======
+</style>
+>>>>>>> 5ccc715638fcaee2066b54e338d77c13d63e8ec0

@@ -13,7 +13,10 @@ const echo = new Echo({
   authEndpoint: import.meta.env.VITE_API_URL + '/broadcasting/auth',
   auth: {
     headers: {
-      Authorization: `Bearer ${localStorage.getItem('token')}`,
+      // Utiliser une fonction pour récupérer le token à chaque fois
+      get Authorization() {
+        return `Bearer ${localStorage.getItem('token')}`;
+      },
       Accept: 'application/json',
     },
   },

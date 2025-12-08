@@ -30,8 +30,17 @@ class NotificationService
             'data' => $data,
         ]);
 
-        // Diffuser via Pusher
-        broadcast(new NotificationSent($notification));
+        // 🔥 CORRECTION: Utiliser event() au lieu de broadcast()
+        event(new NotificationSent($notification));
+
+        // Log pour debug
+        \Log::info('📢 Notification diffusée via Pusher', [
+            'notification_id' => $notification->id,
+            'user_id' => $user->id,
+            'type' => $type,
+            'titre' => $titre,
+            'channel' => 'private-user.' . $user->id
+        ]);
 
         // Envoyer l'email si demandé
         if ($envoyerEmail && $user->email) {
@@ -97,7 +106,10 @@ class NotificationService
      */
     public function congeApprouve($conge, $collaborator)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $this->envoyerNotification(
             $collaborator->user,
@@ -110,7 +122,8 @@ class NotificationService
                 'date_debut' => $conge->date_debut,
                 'date_fin' => $conge->date_fin,
                 'nb_jours' => $conge->nb_jours,
-                'statut' => 'approuvé'
+                'statut' => 'approuvé',
+                'action_url' => '/collaborateur/conges/' . $conge->id
             ]
         );
     }
@@ -120,7 +133,10 @@ class NotificationService
      */
     public function congeRejete($conge, $collaborator, $motifRejet = null)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $message = "Votre demande de congé du {$conge->date_debut} au {$conge->date_fin} a été refusée";
         if ($motifRejet) {
@@ -138,7 +154,8 @@ class NotificationService
                 'date_debut' => $conge->date_debut,
                 'date_fin' => $conge->date_fin,
                 'motif_rejet' => $motifRejet,
-                'statut' => 'refusé'
+                'statut' => 'refusé',
+                'action_url' => '/collaborateur/conges/' . $conge->id
             ]
         );
     }
@@ -178,7 +195,10 @@ class NotificationService
      */
     public function pretApprouve($loan, $collaborator)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $this->envoyerNotification(
             $collaborator->user,
@@ -190,7 +210,8 @@ class NotificationService
                 'type' => $loan->type,
                 'montant' => $loan->montant,
                 'duree' => $loan->duree,
-                'statut' => 'Approuvé'
+                'statut' => 'Approuvé',
+                'action_url' => '/collaborateur/loans/' . $loan->id
             ]
         );
     }
@@ -200,7 +221,10 @@ class NotificationService
      */
     public function pretRejete($loan, $collaborator, $motifRejet = null)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $message = "Votre demande de {$loan->type} de " . number_format($loan->montant, 0, ',', ' ') . " FCFA a été refusée";
         if ($motifRejet) {
@@ -217,7 +241,8 @@ class NotificationService
                 'type' => $loan->type,
                 'montant' => $loan->montant,
                 'motif_rejet' => $motifRejet,
-                'statut' => 'Rejeté'
+                'statut' => 'Rejeté',
+                'action_url' => '/collaborateur/loans/' . $loan->id
             ]
         );
     }
@@ -240,7 +265,10 @@ class NotificationService
      */
     public function paieEffectuee($paie, $collaborator)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $this->envoyerNotification(
             $collaborator->user,
@@ -297,7 +325,10 @@ class NotificationService
      */
     public function noteDeFraisApprouvee($expense, $collaborator)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $this->envoyerNotification(
             $collaborator->user,
@@ -309,7 +340,8 @@ class NotificationService
                 'categorie' => $expense->categorie,
                 'montant' => $expense->montant,
                 'date' => $expense->date,
-                'statut' => 'Approuvée'
+                'statut' => 'Approuvée',
+                'action_url' => '/collaborateur/expenses/' . $expense->id
             ]
         );
     }
@@ -319,7 +351,10 @@ class NotificationService
      */
     public function noteDeFraisRejetee($expense, $collaborator, $motifRejet = null)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $message = "Votre note de frais ({$expense->categorie}) de " . number_format($expense->montant, 0, ',', ' ') . " FCFA a été refusée";
         if ($motifRejet) {
@@ -336,7 +371,8 @@ class NotificationService
                 'categorie' => $expense->categorie,
                 'montant' => $expense->montant,
                 'motif_rejet' => $motifRejet,
-                'statut' => 'Rejetée'
+                'statut' => 'Rejetée',
+                'action_url' => '/collaborateur/expenses/' . $expense->id
             ]
         );
     }
@@ -346,7 +382,10 @@ class NotificationService
      */
     public function noteDeFraisRemboursee($expense, $collaborator)
     {
-        if (!$collaborator->user) return;
+        if (!$collaborator->user) {
+            \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
+            return;
+        }
 
         $this->envoyerNotification(
             $collaborator->user,
@@ -357,7 +396,8 @@ class NotificationService
                 'expense_id' => $expense->id,
                 'categorie' => $expense->categorie,
                 'montant' => $expense->montant,
-                'statut' => 'Remboursée'
+                'statut' => 'Remboursée',
+                'action_url' => '/collaborateur/expenses/' . $expense->id
             ]
         );
     }
