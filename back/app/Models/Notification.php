@@ -20,9 +20,9 @@ class Notification extends Model
     protected $casts = [
         'data' => 'array',
         'lu' => 'boolean',
-        'lu_at' => 'datetime',
-        'created_at' => 'datetime',
-        'updated_at' => 'datetime',
+        'lu_at' => 'datetime:Y-m-d H:i',
+        'created_at' => 'datetime:Y-m-d H:i',
+        'updated_at' => 'datetime:Y-m-d H:i',
     ];
 
     protected $appends = ['temps_ecoule'];
@@ -42,12 +42,16 @@ class Notification extends Model
 
     public function getTempsEcouleAttribute(): string
     {
-        $diff = $this->created_at->diffInMinutes(now());
+        $minutes = (int) $this->created_at->diffInMinutes(now());
 
-        if ($diff < 1) return "À l'instant";
-        if ($diff < 60) return "{$diff} min";
-        if ($diff < 1440) return $this->created_at->diffInHours(now()) . "h";
-        if ($diff < 10080) return $this->created_at->diffInDays(now()) . "j";
+        if ($minutes < 1) return "À l'instant";
+        if ($minutes < 60) return "{$minutes} min";
+
+        $heures = (int) $this->created_at->diffInHours(now());
+        if ($heures < 24) return "{$heures} h";
+
+        $jours = (int) $this->created_at->diffInDays(now());
+        if ($jours < 7) return "{$jours} j";
 
         return $this->created_at->format('d/m/Y');
     }

@@ -56,7 +56,12 @@
           class="bg-gradient-to-r from-blue-600 to-purple-600 p-4 text-white"
         >
           <div class="flex items-center justify-between mb-2">
-            <h3 class="font-bold text-lg">Notifications</h3>
+            <h3 class="font-bold text-lg">
+              Notifications
+              <span class="text-xs opacity-75 ml-2">
+                ({{ isAdmin ? 'Admin' : 'Collaborateur' }})
+              </span>
+            </h3>
             <button
               @click="closePanel"
               class="p-1 hover:bg-white/20 rounded-lg transition-colors"
@@ -178,34 +183,7 @@
                   class="w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
                   :class="getTypeClass(notif.type)"
                 >
-                  <svg
-                    class="w-5 h-5 text-white"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      v-if="notif.type === 'conge'"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
-                    />
-                    <path
-                      v-else-if="notif.type === 'loan'"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                    <path
-                      v-else
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                    />
-                  </svg>
+                  <component :is="getTypeIcon(notif.type)" class="w-5 h-5 text-white" />
                 </div>
 
                 <div class="flex-1 min-w-0">
@@ -255,7 +233,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, onMounted, onUnmounted, h } from "vue";
 import { useNotificationStore } from "../stores/notifications";
 import { useRouter } from "vue-router";
 
@@ -269,6 +247,7 @@ const countNonLues = computed(() => store.countNonLues);
 const showPanel = computed(() => store.showPanel);
 const loading = computed(() => store.loading);
 const hasNewNotifications = computed(() => countNonLues.value > 0);
+const isAdmin = computed(() => store.isAdmin);
 
 const loadData = async () => {
   try {
@@ -309,7 +288,7 @@ const handleNotificationClick = async (notif: any) => {
       await store.marquerCommeLu(notif.id);
     }
 
-    // Redirection selon le type
+    // Redirection selon le type et le rôle
     if (notif.data?.action_url) {
       router.push(notif.data.action_url);
       closePanel();
@@ -343,6 +322,61 @@ const getTypeClass = (type: string) => {
     expense: "bg-orange-500",
   };
   return classes[type] || "bg-gray-500";
+};
+
+const getTypeIcon = (type: string) => {
+  const icons: Record<string, any> = {
+    conge: () => h('svg', {
+      fill: 'none',
+      stroke: 'currentColor',
+      viewBox: '0 0 24 24'
+    }, [
+      h('path', {
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'stroke-width': '2',
+        d: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z'
+      })
+    ]),
+    loan: () => h('svg', {
+      fill: 'none',
+      stroke: 'currentColor',
+      viewBox: '0 0 24 24'
+    }, [
+      h('path', {
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'stroke-width': '2',
+        d: 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z'
+      })
+    ]),
+    paie: () => h('svg', {
+      fill: 'none',
+      stroke: 'currentColor',
+      viewBox: '0 0 24 24'
+    }, [
+      h('path', {
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'stroke-width': '2',
+        d: 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z'
+      })
+    ]),
+    expense: () => h('svg', {
+      fill: 'none',
+      stroke: 'currentColor',
+      viewBox: '0 0 24 24'
+    }, [
+      h('path', {
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        'stroke-width': '2',
+        d: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01'
+      })
+    ])
+  };
+  
+  return icons[type] || icons.conge;
 };
 </script>
 

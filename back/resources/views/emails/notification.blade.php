@@ -1,20 +1,14 @@
 @component('mail::message')
-    # {{ $notification->titre }}
+# {{ $notification->titre }}
 
-    {!! nl2br(e($notification->message)) !!}
+{!! $notification->message !!}
 
-    @if (isset($notification->data['action_url']))
-        @component('mail::button', ['url' => url($notification->data['action_url'])])
-            Voir les détails
-        @endcomponent
-    @endif
+Cordialement,<br>
+{{ config('app.name') }}
 
-    Cordialement,<br>
-    {{ config('app.name') }}
+---
 
-    ---
-
-    @component('mail::subcopy')
-        Vous recevez cet email car une action nécessite votre attention.
-    @endcomponent
+@component('mail::subcopy')
+Vous recevez cet email car une action nécessite votre attention.
+@endcomponent
 @endcomponent

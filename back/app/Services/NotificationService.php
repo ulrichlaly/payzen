@@ -30,24 +30,35 @@ class NotificationService
             'data' => $data,
         ]);
 
-        // 🔥 CORRECTION: Utiliser event() au lieu de broadcast()
-        event(new NotificationSent($notification));
-
-        // Log pour debug
-        \Log::info('📢 Notification diffusée via Pusher', [
-            'notification_id' => $notification->id,
+        // 🔥 Log AVANT broadcast
+        \Log::info('📝 Notification créée en base', [
+            'id' => $notification->id,
             'user_id' => $user->id,
             'type' => $type,
             'titre' => $titre,
-            'channel' => 'private-user.' . $user->id
+        ]);
+
+        // 🔥 CORRECTION: Utiliser event() au lieu de broadcast()
+        event(new NotificationSent($notification));
+
+        // 🔥 Log APRÈS broadcast
+        \Log::info('📢 Notification diffusée via Pusher', [
+            'notification_id' => $notification->id,
+            'user_id' => $user->id,
+            'user_email' => $user->email,
+            'type' => $type,
+            'titre' => $titre,
+            'channel' => 'private-user.' . $user->id,
+            'event' => 'notification.sent',
         ]);
 
         // Envoyer l'email si demandé
         if ($envoyerEmail && $user->email) {
             try {
                 Mail::to($user->email)->send(new NotificationMail($notification));
+                \Log::info('📧 Email notification envoyé', ['email' => $user->email]);
             } catch (\Exception $e) {
-                \Log::error('Erreur envoi email notification: ' . $e->getMessage());
+                \Log::error('❌ Erreur envoi email notification: ' . $e->getMessage());
             }
         }
 
@@ -75,9 +86,16 @@ class NotificationService
      */
     public function nouvelleDemandeConge($conge, $collaborator)
     {
+        \Log::info('🔔 nouvelleDemandeConge appelée', [
+            'conge_id' => $conge->id,
+            'collaborator_id' => $collaborator->id,
+        ]);
+
         $admins = User::whereHas('roles', function ($query) {
             $query->whereIn('name', ['Admin Général', 'Administrateur', 'Admin']);
         })->get();
+
+        \Log::info('👥 Admins trouvés', ['count' => $admins->count()]);
 
         $nomComplet = $this->getNomComplet($collaborator);
 
@@ -111,6 +129,12 @@ class NotificationService
             return;
         }
 
+        \Log::info('✅ congeApprouve appelée', [
+            'conge_id' => $conge->id,
+            'user_id' => $collaborator->user->id,
+            'user_email' => $collaborator->user->email,
+        ]);
+
         $this->envoyerNotification(
             $collaborator->user,
             'conge',
@@ -123,7 +147,7 @@ class NotificationService
                 'date_fin' => $conge->date_fin,
                 'nb_jours' => $conge->nb_jours,
                 'statut' => 'approuvé',
-                'action_url' => '/collaborateur/conges/' . $conge->id
+                'action_url' => '/my-leaves'
             ]
         );
     }
@@ -137,6 +161,11 @@ class NotificationService
             \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
             return;
         }
+
+        \Log::info('❌ congeRejete appelée', [
+            'conge_id' => $conge->id,
+            'user_id' => $collaborator->user->id,
+        ]);
 
         $message = "Votre demande de congé du {$conge->date_debut} au {$conge->date_fin} a été refusée";
         if ($motifRejet) {
@@ -155,7 +184,7 @@ class NotificationService
                 'date_fin' => $conge->date_fin,
                 'motif_rejet' => $motifRejet,
                 'statut' => 'refusé',
-                'action_url' => '/collaborateur/conges/' . $conge->id
+                'action_url' => '/my-leaves'
             ]
         );
     }
@@ -165,9 +194,16 @@ class NotificationService
      */
     public function nouvelDemandePret($loan, $collaborator)
     {
+        \Log::info('🔔 nouvelDemandePret appelée', [
+            'loan_id' => $loan->id,
+            'collaborator_id' => $collaborator->id,
+        ]);
+
         $destinataires = User::whereHas('roles', function ($query) {
             $query->whereIn('name', ['Admin Général', 'Administrateur', 'Admin', 'Comptable']);
         })->get();
+
+        \Log::info('👥 Destinataires trouvés', ['count' => $destinataires->count()]);
 
         $nomComplet = $this->getNomComplet($collaborator);
 
@@ -200,6 +236,11 @@ class NotificationService
             return;
         }
 
+        \Log::info('✅ pretApprouve appelée', [
+            'loan_id' => $loan->id,
+            'user_id' => $collaborator->user->id,
+        ]);
+
         $this->envoyerNotification(
             $collaborator->user,
             'loan',
@@ -211,7 +252,7 @@ class NotificationService
                 'montant' => $loan->montant,
                 'duree' => $loan->duree,
                 'statut' => 'Approuvé',
-                'action_url' => '/collaborateur/loans/' . $loan->id
+                'action_url' => '/my-loans'
             ]
         );
     }
@@ -225,6 +266,11 @@ class NotificationService
             \Log::warning('⚠️ Collaborateur sans user', ['collaborator_id' => $collaborator->id]);
             return;
         }
+
+        \Log::info('❌ pretRejete appelée', [
+            'loan_id' => $loan->id,
+            'user_id' => $collaborator->user->id,
+        ]);
 
         $message = "Votre demande de {$loan->type} de " . number_format($loan->montant, 0, ',', ' ') . " FCFA a été refusée";
         if ($motifRejet) {
@@ -242,7 +288,7 @@ class NotificationService
                 'montant' => $loan->montant,
                 'motif_rejet' => $motifRejet,
                 'statut' => 'Rejeté',
-                'action_url' => '/collaborateur/loans/' . $loan->id
+                'action_url' => '/my-loans'
             ]
         );
     }
@@ -341,7 +387,7 @@ class NotificationService
                 'montant' => $expense->montant,
                 'date' => $expense->date,
                 'statut' => 'Approuvée',
-                'action_url' => '/collaborateur/expenses/' . $expense->id
+                'action_url' => '/my-expenses'
             ]
         );
     }
@@ -372,7 +418,7 @@ class NotificationService
                 'montant' => $expense->montant,
                 'motif_rejet' => $motifRejet,
                 'statut' => 'Rejetée',
-                'action_url' => '/collaborateur/expenses/' . $expense->id
+                'action_url' => '/my-expenses'
             ]
         );
     }
@@ -397,7 +443,7 @@ class NotificationService
                 'categorie' => $expense->categorie,
                 'montant' => $expense->montant,
                 'statut' => 'Remboursée',
-                'action_url' => '/collaborateur/expenses/' . $expense->id
+                'action_url' => '/my-expenses'
             ]
         );
     }

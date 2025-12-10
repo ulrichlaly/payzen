@@ -101,7 +101,7 @@ class NotificationController extends Controller
 
     /**
      * Nombre de notifications non lues
-     */
+      */
     public function count(Request $request)
     {
         $count = Notification::where('user_id', $request->user()->id)
